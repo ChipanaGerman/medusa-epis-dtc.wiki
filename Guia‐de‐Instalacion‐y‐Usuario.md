@@ -22,7 +22,7 @@ Para que el equipo de desarrollo pueda simular el entorno de trabajo, se ha defi
     ADMIN_CORS=http://localhost:9000
     AUTH_CORS=http://localhost:7001
     ```
-3.  **Levantar con Docker (Recomendado):**
+3.  **Desplegar con Docker (Recomendado):**
     ```bash
     docker-compose up -d
     ```
