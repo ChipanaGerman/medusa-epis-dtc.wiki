@@ -1,61 +1,15 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>CI/CD — Pipeline de Integración y Despliegue Continuo</h1>
-<h2>Índice</h2>
-<ol>
-<li><a href="https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#visi%C3%B3n-general">Visión general</a></li>
-<li><a href="https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#arquitectura-del-pipeline">Arquitectura del pipeline</a></li>
-<li><a href="https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#workflow-1-ci--validaci%C3%B3n-y-calidad">Workflow 1: CI — Validación y Calidad</a></li>
-<li><a href="https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#workflow-2-cd--build-and-push-medusa-image">Workflow 2: CD — Build and Push Medusa Image</a></li>
-<li><a href="https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#workflow-3-deploy-docs-to-github-pages">Workflow 3: Deploy Docs to GitHub Pages</a></li>
-<li><a href="https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#c%C3%B3mo-se-complementan-los-tres-workflows">Cómo se complementan los tres workflows</a></li>
-<li><a href="https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#despliegue-local-con-la-imagen-publicada">Despliegue local con la imagen publicada</a></li>
-<li><a href="https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#c%C3%B3mo-verificar-que-el-pipeline-corri%C3%B3-bien">Cómo verificar que el pipeline corrió bien</a></li>
-</ol>
-<hr>
-<h2>Visión general</h2>
-<p>Este proyecto (<strong>medusa-epis-dtc</strong>) implementa un pipeline de <strong>CI/CD (Integración Continua / Despliegue Continuo)</strong> sobre <strong>GitHub Actions</strong>, compuesto por <strong>tres workflows</strong>:</p>
-
-Workflow | Archivo | Propósito
--- | -- | --
-CI | .github/workflows/ci.yml | Validar que el código (backend Medusa + storefront Next.js) compila, tipa correctamente y que la infraestructura Docker es válida.
-CD | .github/workflows/cd.yaml | Construir la imagen Docker del proyecto y publicarla en GitHub Container Registry (GHCR) para que pueda desplegarse en cualquier máquina sin necesidad de compilarla manualmente.
-Pages | .github/workflows/devops-unsa-pages.yml (o el nombre que corresponda) | Publicar la carpeta docs/ como sitio estático en GitHub Pages, sirviendo como documentación pública del proyecto.
-
-
-<p>Acceso una vez levantado:</p>
-<ul>
-<li>Admin de Medusa: <code>http://localhost:9000/app</code></li>
-<li>Storefront: <code>http://localhost:8000</code></li>
-</ul>
-<hr>
-<h2>Cómo verificar que el pipeline corrió bien</h2>
-<ol>
-<li>Ir a la pestaña <strong>Actions</strong> del repositorio en GitHub.</li>
-<li>Confirmar que el workflow <code>DevOps Pipeline UNSA - Hito 2</code> aparece con ✅ verde para el commit más reciente en <code>main</code>.</li>
-<li>Verificar que, <strong>inmediatamente después</strong>, se disparó automáticamente una nueva ejecución de <code>CD - Build and Push Medusa Image</code> (debe aparecer como evento <code>workflow_run</code> en su historial, no como <code>push</code>).</li>
-<li>Confirmar que <code>Deploy Docs to GitHub Pages</code> también corrió en verde (de forma independiente al CI/CD).</li>
-<li>Si el CD fue exitoso, verificar la imagen publicada en la pestaña <strong>Packages</strong> del perfil/organización de GitHub, con el tag correspondiente al SHA del commit validado.</li>
-<li>Probar el despliegue local con <code>docker compose pull &amp;&amp; docker compose up -d</code> y confirmar acceso a <code>localhost:9000/app</code> y <code>localhost:8000</code>.</li>
-</ol>
-<blockquote>
-<p><strong>Prueba del encadenamiento:</strong> para verificar que el CD realmente espera al CI, se puede introducir intencionalmente un error de tipos en <code>apps/backend</code> y hacer push — el CI debe fallar en rojo, y el CD no debe dispararse en absoluto (no debe aparecer ninguna ejecución nueva en su historial).</p>
-</blockquote>
-<hr>
-<p><em>Documentación generada para el Hito 2 — Curso de Ingeniería de Procesos de Software, UNSA/EPIS, 2026-A. Equipo: Baca, Chipana, Palma, Mejia, Sullca.</em></p></body></html><!--EndFragment-->
-</body>
-</html># CI/CD — Pipeline de Integración y Despliegue Continuo
+# CI/CD — Pipeline de Integración y Despliegue Continuo
 
 ## Índice
 
-1. [[Visión general](https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#visi%C3%B3n-general)](#visión-general)
-2. [[Arquitectura del pipeline](https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#arquitectura-del-pipeline)](#arquitectura-del-pipeline)
-3. [[Workflow 1: CI — Validación y Calidad](https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#workflow-1-ci--validaci%C3%B3n-y-calidad)](#workflow-1-ci--validación-y-calidad)
-4. [[Workflow 2: CD — Build and Push Medusa Image](https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#workflow-2-cd--build-and-push-medusa-image)](#workflow-2-cd--build-and-push-medusa-image)
-5. [[Workflow 3: Deploy Docs to GitHub Pages](https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#workflow-3-deploy-docs-to-github-pages)](#workflow-3-deploy-docs-to-github-pages)
-6. [[Cómo se complementan los tres workflows](https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#c%C3%B3mo-se-complementan-los-tres-workflows)](#cómo-se-complementan-los-tres-workflows)
-7. [[Despliegue local con la imagen publicada](https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#despliegue-local-con-la-imagen-publicada)](#despliegue-local-con-la-imagen-publicada)
-8. [[Cómo verificar que el pipeline corrió bien](https://claude.ai/chat/3988b749-10e1-44f7-9cce-eb7e9b03ad69#c%C3%B3mo-verificar-que-el-pipeline-corri%C3%B3-bien)](#cómo-verificar-que-el-pipeline-corrió-bien)
+1. [Visión general](#visión-general)
+2. [Arquitectura del pipeline](#arquitectura-del-pipeline)
+3. [Workflow 1: CI — Validación y Calidad](#workflow-1-ci--validación-y-calidad)
+4. [Workflow 2: CD — Build and Push Medusa Image](#workflow-2-cd--build-and-push-medusa-image)
+5. [Workflow 3: Deploy Docs to GitHub Pages](#workflow-3-deploy-docs-to-github-pages)
+6. [Cómo se complementan los tres workflows](#cómo-se-complementan-los-tres-workflows)
+7. [Despliegue local con la imagen publicada](#despliegue-local-con-la-imagen-publicada)
+8. [Cómo verificar que el pipeline corrió bien](#cómo-verificar-que-el-pipeline-corrió-bien)
 
 ---
 
