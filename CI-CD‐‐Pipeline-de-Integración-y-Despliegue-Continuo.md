@@ -14,7 +14,7 @@
 </ol>
 <hr>
 <h2>Visión general</h2>
-<p>Este proyecto (<strong>medusa-epis-dtc</strong>) implementa un pipeline de <strong>CI/CD (Integración Continua / Despliegue Continuo)</strong> sobre <strong>GitHub Actions</strong>, compuesto por <strong>tres workflows independientes</strong> que se disparan automáticamente con cada <code>push</code> a la rama <code>main</code>:</p>
+<p>Este proyecto (<strong>medusa-epis-dtc</strong>) implementa un pipeline de <strong>CI/CD (Integración Continua / Despliegue Continuo)</strong> sobre <strong>GitHub Actions</strong>, compuesto por <strong>tres workflows</strong>:</p>
 
 Workflow | Archivo | Propósito
 -- | -- | --
@@ -32,10 +32,15 @@ Pages | .github/workflows/devops-unsa-pages.yml (o el nombre que corresponda) | 
 <h2>Cómo verificar que el pipeline corrió bien</h2>
 <ol>
 <li>Ir a la pestaña <strong>Actions</strong> del repositorio en GitHub.</li>
-<li>Confirmar que los tres workflows (<code>DevOps Pipeline UNSA - Hito 2</code>, <code>CD - Build and Push Medusa Image</code>, <code>Deploy Docs to GitHub Pages</code>) aparecen con ✅ verde para el commit más reciente en <code>main</code>.</li>
-<li>Si el CD fue exitoso, verificar la imagen publicada en la pestaña <strong>Packages</strong> del perfil/organización de GitHub.</li>
+<li>Confirmar que el workflow <code>DevOps Pipeline UNSA - Hito 2</code> aparece con ✅ verde para el commit más reciente en <code>main</code>.</li>
+<li>Verificar que, <strong>inmediatamente después</strong>, se disparó automáticamente una nueva ejecución de <code>CD - Build and Push Medusa Image</code> (debe aparecer como evento <code>workflow_run</code> en su historial, no como <code>push</code>).</li>
+<li>Confirmar que <code>Deploy Docs to GitHub Pages</code> también corrió en verde (de forma independiente al CI/CD).</li>
+<li>Si el CD fue exitoso, verificar la imagen publicada en la pestaña <strong>Packages</strong> del perfil/organización de GitHub, con el tag correspondiente al SHA del commit validado.</li>
 <li>Probar el despliegue local con <code>docker compose pull &amp;&amp; docker compose up -d</code> y confirmar acceso a <code>localhost:9000/app</code> y <code>localhost:8000</code>.</li>
 </ol>
+<blockquote>
+<p><strong>Prueba del encadenamiento:</strong> para verificar que el CD realmente espera al CI, se puede introducir intencionalmente un error de tipos en <code>apps/backend</code> y hacer push — el CI debe fallar en rojo, y el CD no debe dispararse en absoluto (no debe aparecer ninguna ejecución nueva en su historial).</p>
+</blockquote>
 <hr>
 <p><em>Documentación generada para el Hito 2 — Curso de Ingeniería de Procesos de Software, UNSA/EPIS, 2026-A. Equipo: Baca, Chipana, Palma, Mejia, Sullca.</em></p></body></html><!--EndFragment-->
 </body>
@@ -56,7 +61,7 @@ Pages | .github/workflows/devops-unsa-pages.yml (o el nombre que corresponda) | 
 
 ## Visión general
 
-Este proyecto (**medusa-epis-dtc**) implementa un pipeline de **CI/CD (Integración Continua / Despliegue Continuo)** sobre **GitHub Actions**, compuesto por **tres workflows independientes** que se disparan automáticamente con cada `push` a la rama `main`:
+Este proyecto (**medusa-epis-dtc**) implementa un pipeline de **CI/CD (Integración Continua / Despliegue Continuo)** sobre **GitHub Actions**, compuesto por **tres workflows**:
 
 | Workflow | Archivo | Propósito |
 |---|---|---|
@@ -64,12 +69,17 @@ Este proyecto (**medusa-epis-dtc**) implementa un pipeline de **CI/CD (Integraci
 | **CD** | `.github/workflows/cd.yaml` | Construir la imagen Docker del proyecto y publicarla en GitHub Container Registry (GHCR) para que pueda desplegarse en cualquier máquina sin necesidad de compilarla manualmente. |
 | **Pages** | `.github/workflows/devops-unsa-pages.yml` *(o el nombre que corresponda)* | Publicar la carpeta `docs/` como sitio estático en GitHub Pages, sirviendo como documentación pública del proyecto. |
 
-Los tres workflows son **independientes entre sí** — no se bloquean ni dependen unos de otros — y corren **en paralelo** cada vez que hay un `push` a `main`.
+A diferencia de una primera versión del pipeline donde los tres workflows corrían en paralelo sin relación entre sí, **el CD ahora depende explícitamente del resultado del CI**: solo se ejecuta si el workflow de validación terminó exitosamente. Esto sigue la práctica recomendada por la documentación oficial de GitHub Actions, que desaconseja publicar artefactos (en este caso, una imagen Docker) sin haber validado primero que el código pasa sus controles de calidad.
+
+El workflow de **Pages** sigue siendo independiente, ya que solo publica documentación estática y no depende del estado del código de la aplicación.
 
 ```
 push a main
-   ├─ CI    → valida código (no publica nada)
-   ├─ CD    → construye y publica la imagen Docker en GHCR
+   └─ CI corre primero
+        ├─ ✅ Si pasa → dispara automáticamente el CD → build + push de la imagen a GHCR
+        └─ ❌ Si falla → el CD nunca se ejecuta, no se publica ninguna imagen
+
+push a main (en paralelo, sin relación con el CI)
    └─ Pages → publica docs/ en GitHub Pages
 ```
 
@@ -87,7 +97,7 @@ Ambas aplicaciones comparten dependencias gestionadas por **pnpm workspaces**, y
 El pipeline de CI/CD existe para garantizar que:
 
 1. Ningún cambio que rompa el build o el tipado llegue a `main` sin ser detectado.
-2. Cada cambio aceptado en `main` genere automáticamente una imagen Docker actualizada, lista para desplegar.
+2. **Solo se publique una imagen Docker nueva si el código que la origina pasó todas las validaciones de calidad** — evitando que una imagen rota llegue a GHCR.
 3. La documentación del proyecto se mantenga publicada y accesible sin pasos manuales.
 
 ---
@@ -95,7 +105,10 @@ El pipeline de CI/CD existe para garantizar que:
 ## Workflow 1: CI — Validación y Calidad
 
 **Archivo:** `.github/workflows/ci.yml`
-**Nombre del job:** `DevOps Pipeline UNSA - Hito 2`
+**Nombre del workflow:** `DevOps Pipeline UNSA - Hito 2`
+**Nombre del job:** `Validacion-y-Calidad`
+
+> El nombre exacto del workflow (`DevOps Pipeline UNSA - Hito 2`) es importante: el Workflow CD lo referencia textualmente para saber a cuál escuchar. Si se renombra este workflow, también debe actualizarse la referencia en `cd.yaml`.
 
 ### Disparadores (`on`)
 
@@ -111,7 +124,7 @@ Corre en:
 - Cada `push` a `main` o `develop`.
 - Cada `pull request` dirigido hacia `main`.
 
-Esto significa que, incluso antes de mergear una rama de feature a `main`, el equipo (Mejia, Sullca, Baca, Chipana, Palma) puede ver si el Pull Request rompe algo, directamente en la interfaz de GitHub.
+Esto significa que, incluso antes de mergear una rama de feature a `main`, el equipo (Baca, Chipana, Palma, Mejia, Sullca) puede ver si el Pull Request rompe algo, directamente en la interfaz de GitHub.
 
 ### Servicios levantados (`services`)
 
@@ -187,6 +200,7 @@ GitHub Actions ejecuta los pasos **secuencialmente**; si cualquiera falla, el jo
 
 - La pestaña **Actions** del repositorio.
 - El checks de cada **Pull Request**, bloqueando visualmente (aunque no automáticamente, salvo que se configure *branch protection*) la confianza para mergear código roto.
+- **Adicionalmente, ahora un CI fallido detiene también la cadena de despliegue**: como el Workflow CD depende de que este workflow concluya con éxito, un fallo aquí impide que se publique una imagen nueva en GHCR.
 
 ### Nota sobre pruebas unitarias
 
@@ -212,13 +226,29 @@ docker push ghcr.io/chipanagerman/medusa-epis-2026:latest
 
 ```yaml
 on:
-  push:
-    branches: [ main ]
+  workflow_run:
+    workflows: ["DevOps Pipeline UNSA - Hito 2"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 ```
 
-- Corre automáticamente en cada `push` a `main`.
-- `workflow_dispatch` permite además dispararlo **manualmente** desde la pestaña Actions de GitHub, sin necesidad de hacer un commit — útil para forzar una nueva publicación de imagen sin cambios de código (por ejemplo, tras rotar un secreto).
+- **`workflow_run`** — en vez de dispararse directamente por un `push`, este workflow escucha cuándo **termina** el workflow de CI (`DevOps Pipeline UNSA - Hito 2`) sobre la rama `main`. El evento se dispara tanto si el CI tuvo éxito como si falló; por eso es necesaria una condición adicional a nivel de job (ver más abajo) para filtrar y avanzar solo en caso de éxito.
+- **`workflow_dispatch`** permite además dispararlo **manualmente** desde la pestaña Actions de GitHub, sin necesidad de hacer un commit — útil para forzar una nueva publicación de imagen sin cambios de código (por ejemplo, tras rotar un secreto).
+
+### Condición de ejecución del job
+
+```yaml
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+```
+
+Esta línea es el corazón del encadenamiento CI → CD:
+
+- Si el evento que disparó el workflow fue `workflow_dispatch` (ejecución manual), el job corre sin más condiciones.
+- Si el evento fue `workflow_run` (el CI acaba de terminar), el job **solo corre si `conclusion == 'success'`** — es decir, si el CI pasó. Si el CI falló o fue cancelado, el job se salta automáticamente y no se publica ninguna imagen.
 
 ### Variables de entorno globales
 
@@ -246,8 +276,8 @@ GitHub Actions opera con permisos mínimos por defecto; aquí se declara explíc
 
 | Paso | Acción | Detalle |
 |---|---|---|
-| **Checkout código** | `actions/checkout@v4` | Descarga el código del commit que disparó el workflow. |
-| **Login a GitHub Container Registry** | `docker/login-action@v3` | Autentica contra `ghcr.io` usando `github.actor` (el usuario que disparó el push) y `secrets.GITHUB_TOKEN`. |
+| **Checkout código** | `actions/checkout@v4`, con `ref: ${{ github.event.workflow_run.head_sha \|\| github.sha }}` | Descarga exactamente el commit que el CI validó — no el último de la rama, que podría haber cambiado entre que terminó el CI y arrancó el CD. |
+| **Login a GitHub Container Registry** | `docker/login-action@v3` | Autentica contra `ghcr.io` usando `github.actor` y `secrets.GITHUB_TOKEN`. |
 | **Build y push de la imagen** | `docker/build-push-action@v5` | Construye la imagen usando el `Dockerfile` de la raíz del repo y la publica con **dos tags**. |
 
 ### Sobre `secrets.GITHUB_TOKEN`
@@ -259,13 +289,13 @@ Este token es **generado automáticamente por GitHub** en cada ejecución del wo
 ```yaml
 tags: |
   ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-  ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+  ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.event.workflow_run.head_sha || github.sha }}
 ```
 
 Cada build publica **dos etiquetas** apuntando a la misma imagen:
 
 - **`:latest`** — siempre apunta a la versión más reciente; es la que se usa por defecto en despliegues (`docker-compose.yml` la referencia así).
-- **`:<sha-del-commit>`** — etiqueta inmutable vinculada al commit exacto que generó esa imagen, permitiendo *rollback* a una versión específica si `latest` introduce una regresión:
+- **`:<sha-del-commit-validado-por-ci>`** — etiqueta inmutable vinculada al commit exacto que pasó el CI y generó esa imagen, permitiendo *rollback* a una versión específica si `latest` introduce una regresión:
   ```bash
   docker pull ghcr.io/chipanagerman/medusa-epis-2026:<sha>
   ```
@@ -297,7 +327,7 @@ on:
     branches: [ main ]
 ```
 
-Corre únicamente en push a `main` — no en pull requests ni en `develop`, ya que solo tiene sentido publicar documentación de la rama estable.
+Corre únicamente en push a `main` — no en pull requests ni en `develop`, ya que solo tiene sentido publicar documentación de la rama estable. A diferencia del CD, este workflow **no depende del CI**, porque no construye ni valida código de la aplicación — solo sirve archivos estáticos ya existentes en el repo.
 
 ### Permisos
 
@@ -319,8 +349,6 @@ permissions:
 | **Upload artifact** | `actions/upload-pages-artifact@v3`, con `path: './docs'` | Empaqueta el contenido de `docs/` como artefacto desplegable. |
 | **Deploy to GitHub Pages** | `actions/deploy-pages@v4` | Publica el artefacto, generando una URL pública accesible. |
 
-Este workflow es completamente **independiente** del backend/storefront de Medusa — no construye código de aplicación, solo sirve archivos estáticos ya existentes en el repo.
-
 ---
 
 ## Cómo se complementan los tres workflows
@@ -328,7 +356,6 @@ Este workflow es completamente **independiente** del backend/storefront de Medus
 ```mermaid
 flowchart TD
     A[git push a main] --> B[Workflow CI]
-    A --> C[Workflow CD]
     A --> D[Workflow Pages]
 
     B --> B1[Instala dependencias]
@@ -337,8 +364,11 @@ flowchart TD
     B3 --> B4[Migraciones contra Postgres real]
     B4 --> B5[Build de imagen Docker de prueba]
     B5 --> B6{¿Todo pasó?}
-    B6 -->|Sí| B7[✅ Check verde en GitHub]
-    B6 -->|No| B8[❌ Pipeline falla, se notifica]
+    B6 -->|Sí| B7[✅ CI exitoso]
+    B6 -->|No| B8[❌ CI falla, se notifica]
+
+    B7 -->|workflow_run: completed + success| C[Workflow CD se dispara]
+    B8 -.->|workflow_run: completed + failure| X[CD NO se ejecuta]
 
     C --> C1[Login a GHCR]
     C1 --> C2[Build de imagen Docker real]
@@ -351,7 +381,7 @@ flowchart TD
     D2 --> D3[Sitio público accesible]
 ```
 
-
+El punto clave de este diseño: **el CD ya no es un workflow paralelo e independiente — es una continuación condicional del CI**. Solo el workflow de Pages se mantiene como una rama totalmente aparte del flujo, ya que documenta el proyecto sin tocar el código de la aplicación.
 
 ---
 
@@ -382,9 +412,13 @@ Acceso una vez levantado:
 ## Cómo verificar que el pipeline corrió bien
 
 1. Ir a la pestaña **Actions** del repositorio en GitHub.
-2. Confirmar que los tres workflows (`DevOps Pipeline UNSA - Hito 2`, `CD - Build and Push Medusa Image`, `Deploy Docs to GitHub Pages`) aparecen con ✅ verde para el commit más reciente en `main`.
-3. Si el CD fue exitoso, verificar la imagen publicada en la pestaña **Packages** del perfil/organización de GitHub.
-4. Probar el despliegue local con `docker compose pull && docker compose up -d` y confirmar acceso a `localhost:9000/app` y `localhost:8000`.
+2. Confirmar que el workflow `DevOps Pipeline UNSA - Hito 2` aparece con ✅ verde para el commit más reciente en `main`.
+3. Verificar que, **inmediatamente después**, se disparó automáticamente una nueva ejecución de `CD - Build and Push Medusa Image` (debe aparecer como evento `workflow_run` en su historial, no como `push`).
+4. Confirmar que `Deploy Docs to GitHub Pages` también corrió en verde (de forma independiente al CI/CD).
+5. Si el CD fue exitoso, verificar la imagen publicada en la pestaña **Packages** del perfil/organización de GitHub, con el tag correspondiente al SHA del commit validado.
+6. Probar el despliegue local con `docker compose pull && docker compose up -d` y confirmar acceso a `localhost:9000/app` y `localhost:8000`.
+
+> **Prueba del encadenamiento:** para verificar que el CD realmente espera al CI, se puede introducir intencionalmente un error de tipos en `apps/backend` y hacer push — el CI debe fallar en rojo, y el CD no debe dispararse en absoluto (no debe aparecer ninguna ejecución nueva en su historial).
 
 ---
 
