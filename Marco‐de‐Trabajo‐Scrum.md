@@ -21,7 +21,7 @@ El equipo de desarrollo estuvo conformado por cinco integrantes:
 - Mejia Rondan Giovanni
 - Palma Apaza Santiago
 - Baca Calsin Leonardo
-
+<br>
 El equipo fue responsable de transformar las Historias de Usuario priorizadas en incrementos funcionales del sistema durante cada Sprint.
  
 ## 3. Construcción del Product Backlog
@@ -151,6 +151,7 @@ Cada tarea incluyó:
 - Fecha de inicio.
 - Fecha objetivo.
 - Descripción técnica.
+<br>
 Esta descomposición permitió realizar un seguimiento detallado del trabajo y facilitar la asignación de responsabilidades dentro del equipo, manteniendo cada tarea visible en el tablero del Sprint correspondiente. El detalle completo de tareas por Sprint (tabla con ID, tarea, HU asociada, size, estimate, prioridad, fechas y descripción) se encuentra en a continuación:
 
 
