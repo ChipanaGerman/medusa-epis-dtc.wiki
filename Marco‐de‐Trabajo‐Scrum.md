@@ -21,6 +21,7 @@ El equipo de desarrollo estuvo conformado por cinco integrantes:
 - Mejia Rondan Giovanni
 - Palma Apaza Santiago
 - Baca Calsin Leonardo
+
 El equipo fue responsable de transformar las Historias de Usuario priorizadas en incrementos funcionales del sistema durante cada Sprint.
  
 ## 3. Construcción del Product Backlog
