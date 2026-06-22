@@ -16,7 +16,7 @@ El rol de Scrum Master fue asumido por una entidad externa al equipo de desarrol
  
 **Equipo de Desarrollo**
 El equipo de desarrollo estuvo conformado por cinco integrantes:
-- Chipana Geronimo German Arturo
+- Chipana Jeronimo German Arturo
 - Sullca Mamani Mauro Snayder
 - Mejia Rondan Giovanni
 - Palma Apaza Santiago
