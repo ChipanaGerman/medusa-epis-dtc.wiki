@@ -21,7 +21,7 @@ Este proyecto (**medusa-epis-dtc**) implementa un pipeline de **CI/CD (Integraci
 |---|---|---|
 | **CI** | `.github/workflows/ci.yml` | Validar que el código (backend Medusa + storefront Next.js) compila, tipa correctamente y que la infraestructura Docker es válida. |
 | **CD** | `.github/workflows/cd.yaml` | Construir la imagen Docker del proyecto y publicarla en GitHub Container Registry (GHCR) para que pueda desplegarse en cualquier máquina sin necesidad de compilarla manualmente. |
-| **Pages** | `.github/workflows/devops-unsa-pages.yml` *(o el nombre que corresponda)* | Publicar la carpeta `docs/` como sitio estático en GitHub Pages, sirviendo como documentación pública del proyecto. |
+| **Pages** | `.github/workflows/deploy-docs.yml` | Publicar la carpeta `docs/` como sitio estático en GitHub Pages, sirviendo como documentación pública del proyecto. |
 
 A diferencia de una primera versión del pipeline donde los tres workflows corrían en paralelo sin relación entre sí, **el CD ahora depende explícitamente del resultado del CI**: solo se ejecuta si el workflow de validación terminó exitosamente. Esto sigue la práctica recomendada por la documentación oficial de GitHub Actions, que desaconseja publicar artefactos (en este caso, una imagen Docker) sin haber validado primero que el código pasa sus controles de calidad.
 
