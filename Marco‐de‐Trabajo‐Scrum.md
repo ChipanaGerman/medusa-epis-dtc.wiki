@@ -154,6 +154,27 @@ Cada tarea incluyó:
 <br>
 Esta descomposición permitió realizar un seguimiento detallado del trabajo y facilitar la asignación de responsabilidades dentro del equipo, manteniendo cada tarea visible en el tablero del Sprint correspondiente. El detalle completo de tareas por Sprint (tabla con ID, tarea, HU asociada, size, estimate, prioridad, fechas y descripción) se encuentra en a continuación:
 
+---
+
+## Sprint 0 — "Fundación del Catálogo y Administración"
+**Periodo**: 30 Abr – 13 May
+**Objetivo del Sprint**: Establecer las bases del sistema dejando operativo el módulo de catálogo de productos y el sistema de gestión de usuarios administrativos (empleados), de manera que los siguientes sprints puedan construir el flujo de compra sobre un catálogo poblado y con roles de acceso definidos.
+**Historias incluidas**: HU-02 (Creación de Nuevo Producto), HU-14 (Gestión de Empleados)
+
+### Tareas
+
+| ID | Tarea | HU | Size | Estimate (h) | Priority | Start | Target | Descripción |
+|---|---|---|---|---|---|---|---|---|
+| T0-01 | Diseñar formulario de registro de producto | HU-02 | M | 8 | P0 | 30 Abr | 02 May | Construir el formulario en el panel admin con campos de nombre, descripción, imágenes, precio base y SKU, incluyendo validaciones de campos obligatorios (título y precio). |
+| T0-02 | Integrar endpoint de creación de productos | HU-02 | L | 12 | P0 | 02 May | 05 May | Conectar el formulario al endpoint del Product Module de MedusaJS para persistir el producto creado y manejar respuestas de éxito/error. |
+| T0-03 | Implementar servicio de carga de imágenes | HU-02 | M | 8 | P1 | 05 May | 07 May | Integrar almacenamiento en la nube (S3/Cloudinary) para subir y asociar imágenes al producto creado. |
+| T0-04 | Configurar creación en cascada de variantes | HU-02 | L | 10 | P0 | 07 May | 09 May | Implementar la lógica para crear múltiples variantes (talla, color) asociadas a un mismo producto en una sola operación. |
+| T0-05 | Desarrollar gestión de invitaciones de empleados | HU-14 | M | 8 | P0 | 30 Abr | 02 May | Implementar en backend el flujo de invitación por correo electrónico con link cifrado y caducidad de 24 horas. |
+| T0-06 | Implementar control de acceso basado en roles (RBAC) | HU-14 | L | 12 | P0 | 05 May | 08 May | Configurar el User Module para asignar niveles de permisos por rol (Soporte, Logística, etc.) que restrinjan el acceso a módulos del admin. |
+| T0-07 | Crear guardias de rutas (Route Guards) en frontend | HU-14 | S | 6 | P1 | 08 May | 09 May | Implementar guardias en el panel de administración que oculten/bloqueen secciones del menú según el rol del usuario autenticado. |
+| T0-08 | Pruebas de integración y QA del Sprint 0 | HU-02, HU-14 | M | 8 | P1 | 09 May | 13 May | Validar de extremo a extremo la creación de productos con variantes y la invitación/permisos de empleados; documentar bugs encontrados. |
+
+---
 
 ## Sprint 1 — "Acceso y Disponibilidad del Producto"
 **Periodo**: 14 May – 27 May
