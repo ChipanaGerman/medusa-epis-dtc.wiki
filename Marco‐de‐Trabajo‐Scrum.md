@@ -279,66 +279,133 @@ Cada Sprint Backlog estuvo conformado por las historias seleccionadas para la it
 **Incremento**
 Al finalizar cada Sprint se generó un incremento potencialmente entregable compuesto por funcionalidades operativas de MedusaJS que agregaban valor al producto.
  
-## 7. Implementación de los Eventos Scrum y Calendario Detallado
+## 7. Implementación de los Eventos Scrum
 
-Para estructurar la gestión del tiempo, el equipo ejecutó los cuatro eventos de Scrum de manera rigurosa al inicio, durante y al final de cada ciclo quincenal. A continuación se detallan las fechas, objetivos y dinámica de los eventos para cada Sprint:
 
-### Sprint 0 — Fundación del Catálogo y Administración (30 Abr – 13 May 2026)
-*   **Sprint Planning (30 de abril de 2026):**
-    *   *Objetivo:* Definir el Sprint Goal, seleccionar y comprometer las primeras historias de usuario de configuración inicial (HU-02: Creación de Nuevo Producto y HU-14: Gestión de Empleados) que suman 13 Story Points, y desglosarlas en tareas técnicas específicas de frontend y backend.
-*   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 30 de abril al 13 de mayo de 2026):**
-    *   *Objetivo:* Sincronización del equipo de desarrollo para coordinar la maquetación de formularios de productos en React, la lógica de control de acceso basada en roles (RBAC) y la resolución de dependencias de enrutamiento en el Admin Dashboard.
-*   **Sprint Review (13 de mayo de 2026):**
-    *   *Objetivo:* Inspeccionar el incremento del Sprint 0. Se realizó la demostración en vivo de la creación exitosa de productos con variantes y la asignación segura de roles en el panel de control.
-*   **Sprint Retrospective (13 de mayo de 2026):**
-    *   *Objetivo:* Reflexionar sobre el proceso. Se identificó la necesidad de definir mejor las firmas de tipos de TypeScript compartidas para evitar retrabajo al enlazar el backend con el dashboard admin.
+## Release Planning (Planificación del Lanzamiento)
 
-### Sprint 1 — Acceso y Disponibilidad del Producto (14 May – 27 May 2026)
-*   **Sprint Planning (14 de mayo de 2026):**
-    *   *Objetivo:* Planificar el trabajo del Sprint 1 enfocado en seguridad y consistencia de stock (HU-01: Autenticación de Cliente, HU-07: Control de Existencias, y HU-12: Configuración de Regiones y Monedas), sumando 18 Story Points.
-*   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 14 de mayo al 27 de mayo de 2026):**
-    *   *Objetivo:* Revisar diariamente el progreso en la lógica de seguridad del token JWT en el cliente, la lógica de reserva de stock para evitar condiciones de carrera (Race Conditions) y el selector de regiones multi-moneda en el storefront.
-*   **Sprint Review (27 de mayo de 2026):**
-    *   *Objetivo:* Demostración del flujo completo de inicio de sesión de clientes, reserva activa de existencias al interactuar con el carrito de compras, y actualización de precios según la moneda local seleccionada.
-*   **Sprint Retrospective (27 de mayo de 2026):**
-    *   *Objetivo:* Identificar mejoras operativas. Se acordó robustecer los entornos de pruebas locales con Docker para asegurar que los servicios de Redis y Postgres funcionen exactamente igual al entorno de Actions CI.
+ Duración 4 horas
+ Participantes Product Owner, Scrum Master, Equipo de Desarrollo (Germán, Mauro, Giovanni, Santiago, Leonardo).
+ Objetivo Definir el mapa de ruta (Roadmap) para la entrega del E-commerce, estimar el Product Backlog completo (88 Story Points) y agrupar las 15 Historias de Usuario en Sprints viables de 2 semanas.
+ Resultado Creación del tablero en GitHub Projects, definición de los 5 Sprints (desde la fundación del catálogo hasta las integraciones B2B) y mapeo de dependencias críticas (ej. Carrito depende de Regiones).
 
-### Sprint 2 — Experiencia de Compra y Checkout (28 May – 10 Jun 2026)
-*   **Sprint Planning (28 de mayo de 2026):**
-    *   *Objetivo:* Establecer el plan del Sprint 2 para conectar la tienda con el pre-checkout (HU-03: Gestión de Carrito, HU-04: Registro y Perfil de Cliente, y HU-11: Configuración de Impuestos) que representan 15 Story Points.
-*   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 28 de mayo al 10 de junio de 2026):**
-    *   *Objetivo:* Seguimiento de la sincronización del estado del mini-cart flotante con la API, el manejo de múltiples direcciones de envío guardadas en el perfil y la precisión decimal en el cálculo dinámico de impuestos por región.
-*   **Sprint Review (10 de junio de 2026):**
-    *   *Objetivo:* Presentar el incremento funcional que permite a un cliente registrarse, llenar su carrito, seleccionar una dirección de su libreta y calcular los impuestos exactos (ej. IGV 18%) antes de pagar.
-*   **Sprint Retrospective (10 de junio de 2026):**
-    *   *Objetivo:* Evaluar el desempeño. Se observó que el cálculo dinámico del Tax Module (HU-11) tomó más tiempo del estimado; para el siguiente sprint se acordó desglosar tareas complejas en partes más pequeñas.
+---
 
-### Sprint 3 — Procesamiento de Órdenes y Post-Venta (11 Jun – 24 Jun 2026)
-*   **Sprint Planning (11 de junio de 2026):**
-    *   *Objetivo:* Diseñar el plan para la integración financiera y el ciclo de despacho (HU-05: Listado de Órdenes, HU-06: Procesamiento de Pago y HU-09: Gestión de Envíos), acumulando 18 Story Points.
-*   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 11 de junio al 24 de junio de 2026):**
-    *   *Objetivo:* Monitorear la integración de los webhooks de pago de Stripe/PayPal, la consistencia de los datos en la tabla administrativa de órdenes y la comunicación asíncrona mediante el Event Bus para correos transaccionales de envío.
-*   **Sprint Review (24 de junio de 2026):**
-    *   *Objetivo:* Validar el ciclo completo de venta en un entorno simulado: compra exitosa, generación automática de la orden con estado "Pagado", registro de tracking de envío en el admin y recepción del correo por el usuario.
-*   **Sprint Retrospective (24 de junio de 2026):**
-    *   *Objetivo:* Evaluar el progreso. Se identificaron dificultades técnicas con la configuración de webhooks locales, decidiéndose documentar un archivo de guía rápida para el túnel de webhooks local en futuros despliegues.
+##  Sprint 0 Fundación del Catálogo y Administración
 
-### Sprint 4 — Crecimiento, B2B e Integraciones (25 Jun – 08 Jul 2026)
-*   **Sprint Planning (25 de junio de 2026):**
-    *   *Objetivo:* Planificar el último Sprint enfocado en escalabilidad comercial e integraciones externas (HU-08: Cupones y Descuentos, HU-10: Listas de Precios B2B, HU-13: Canales de Venta y HU-15: Integración por API) con 24 Story Points.
-*   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 25 de junio al 8 de julio de 2026):**
-    *   *Objetivo:* Coordinar la aplicación de cupones porcentuales o fijos, el middleware de autorización para API Keys, y la asignación dinámica de precios preferenciales según el grupo del cliente.
-*   **Sprint Review (8 de julio de 2026):**
-    *   *Objetivo:* Presentar el incremento final del proyecto e integrar todo el ecosistema (omnicanalidad, promociones aplicadas, B2B pricing y consumo de la API de Medusa autenticado por API Keys).
-*   **Sprint Retrospective (8 de julio de 2026):**
-    *   *Objetivo:* Evaluación global del proyecto. Consolidación del Burndown Chart del Hito Final, análisis de la velocidad media del equipo y lecciones aprendidas sobre automatizaciones CI/CD y Scrum. 
- 
-**Sprint Retrospective**
-Después de cada Sprint se documentaron observaciones relacionadas con:
-- Precisión de las estimaciones.
-- Dependencias no previstas.
-- Problemas de coordinación.
-- Oportunidades de mejora para futuros Sprints.
+### Sprint Planning
+ Duración 2 horas
+ Objetivo Dejar operativo el catálogo de productos y la administración de usuarios internos.
+ Compromiso HU-02 (Producto) y HU-14 (Empleados) — Total 13 Story Points.
+
+### Daily Scrums
+ Duración 15 minutos diarios
+A lo largo de los 10 Daily Scrums de este Sprint, el equipo de desarrollo sincronizó sus actividades e inspeccionó el progreso diario hacia el Objetivo del Sprint. Las reuniones permitieron coordinar el diseño de formularios, la integración de los endpoints de productos y la implementación del almacenamiento en S3 para imágenes. Durante estos espacios se identificaron y resolvieron rápidamente impedimentos técnicos, como dudas en la configuración de CORS y demoras menores en la validación de roles de empleado. Esto facilitó una adaptación constante del plan para las siguientes 24 horas, culminando en la exitosa implementación del control de acceso RBAC y las pruebas finales de integración sin mayores bloqueos.
+
+### Sprint Review
+ Duración 1 hora
+ Resultado El Equipo de Desarrollo demostró al Product Owner la creación de un producto con 3 variantes y la invitación de un nuevo administrador con permisos restringidos. Las HU-02 y HU-14 fueron marcadas como Done en GitHub Projects.
+
+### Sprint Retrospective
+ Duración 45 minutos
+ Conclusiones Buena dinámica inicial. Como mejora, el equipo acordó documentar mejor los esquemas de base de datos antes de codificar la creación en cascada (variantes) para ahorrar tiempo de integración en futuros Sprints.
+
+---
+
+##  Sprint 1 Acceso y Disponibilidad del Producto
+
+### Sprint Planning
+ Duración 2 horas
+ Objetivo Habilitar el login de clientes y la disponibilidad real de stock por región.
+ Compromiso HU-01 (Auth), HU-07 (Stock), HU-12 (Regiones) — Total 18 Story Points.
+
+### Daily Scrums
+ Duración 15 minutos diarios
+En las sincronizaciones diarias, el equipo inspeccionó el trabajo realizado sobre la interfaz de inicio de sesión, el manejo de JWT y la compleja lógica de reserva de inventario. Las reuniones fueron fundamentales para exponer obstáculos, detectando conflictos al manejar tokens caducados en el cliente y retrasos en la documentación de los webhooks locales. Al transparentar estos bloqueos con el Scrum Master y replantear el trabajo, el equipo logró sortearlos, permitiendo terminar a tiempo el selector de país en el frontend, configurar las alertas automáticas de Agotado y realizar exitosamente el control de calidad (QA) sobre la concurrencia de stock.
+
+### Sprint Review
+ Duración 1 hora
+ Resultado El equipo mostró el login seguro, el cambio de moneda al seleccionar la región de Europa vs. Norteamérica, y cómo el sistema bloquea compras si el stock llega a 0. Todas las HU marcadas como Done.
+
+### Sprint Retrospective
+ Duración 45 minutos
+ Conclusiones La lógica de reserva de stock tomó más tiempo del estimado (condiciones de carrera). El equipo acordó asignar más tiempo de investigación técnica para historias complejas de concurrencia.
+
+---
+
+##  Sprint 2 Experiencia de Compra y Checkout
+
+### Sprint Planning
+ Duración 2 horas
+ Objetivo Construir el flujo previo al pago carrito, perfil de cliente e impuestos.
+ Compromiso HU-03 (Carrito), HU-04 (Perfil), HU-11 (Impuestos) — Total 15 Story Points.
+
+### Daily Scrums
+ Duración 15 minutos diarios
+Durante los 10 días hábiles del Sprint, el equipo utilizó los Daily Scrums para coordinar la construcción del mini-cart flotante, la sección de direcciones y la lógica del Tax Module. La inspección continua permitió al equipo detectar problemas de sincronización al cerrar la pestaña del navegador y corregir cálculos de punto flotante que generaban errores de centavos en la aplicación de impuestos. Estas reuniones diarias aseguraron que el desarrollo del cálculo dinámico de subtotales se alineara con los endpoints del Customer Module, garantizando un flujo pre-checkout completamente funcional para las fases de prueba.
+
+### Sprint Review
+ Duración 1 hora
+ Resultado Aprobación del Product Owner tras agregar productos, modificar cantidades sin refrescar la página, y ver cómo el IGV se aplica automáticamente al ingresar una dirección en Perú. 
+
+### Sprint Retrospective
+ Duración 45 minutos
+ Conclusiones El error de precisión decimal en impuestos (punto flotante) retrasó el testing. Se estableció como regla usar siempre enteros (centavos) para operaciones financieras en el código.
+
+---
+
+##  Sprint 3 Procesamiento de Órdenes y Post-Venta
+
+### Sprint Planning
+ Duración 2 horas
+ Objetivo Completar el ciclo de venta pago, órdenes y envíos.
+ Compromiso HU-05 (Órdenes), HU-06 (Pago), HU-09 (Envíos) — Total 18 Story Points.
+
+### Daily Scrums
+ Duración 15 minutos diarios
+A lo largo de estas 10 reuniones, el enfoque principal de sincronización fue la delicada integración con pasarelas de pago externas (Stripe), la creación del panel de órdenes y la automatización de envíos (Fulfillment). Durante el ciclo se comunicaron bloqueos críticos, como un timeout local que impedía actualizar el estado de las órdenes vía webhooks y una restricción temporal por la cuota del servidor SMTP para el rastreo de envíos. La rápida adaptación del plan diario frente a estos obstáculos permitió al equipo cerrar las integraciones asíncronas de manera efectiva, logrando completar las pruebas E2E (End-to-End) dentro de la iteración.
+
+### Sprint Review
+ Duración 1 hora
+ Resultado Demostración exitosa de un flujo End-to-End. Se realizó un pago con tarjeta de prueba en Stripe, se validó la aparición de la orden en el panel, se generó un envío y se mostró el correo de confirmación recibido en la bandeja de entrada.
+
+### Sprint Retrospective
+ Duración 45 minutos
+ Conclusiones La dependencia de webhooks externos (Stripe) en entorno local fue frustrante. El equipo decidió estandarizar el uso de herramientas como Ngrok o Stripe CLI para futuros testeos de APIs externas.
+
+---
+
+##  Sprint 4 Crecimiento, B2B e Integraciones
+
+### Sprint Planning
+ Duración 2 horas
+ Objetivo Incorporar cupones, precios B2B, canales de venta y APIs.
+ Compromiso HU-08 (Cupones), HU-10 (B2B), HU-13 (Canales), HU-15 (API) — Total 24 Story Points.
+
+### Daily Scrums
+ Duración 15 minutos diarios
+En la última iteración, que conllevaba la mayor carga de estimación (24 SP), los Daily Scrums fueron cruciales para paralelizar el desarrollo entre el equipo de interfaces y de backend. Se debatió el progreso en la configuración de cupones, listas de precios VIP, segmentación de ventas por canal y generación de API Keys. El equipo identificó como único impedimento serio un problema de caché en el frontend que mostraba precios estándar a clientes VIP. Al notificarlo a tiempo, se resolvió rápidamente, permitiendo asegurar las validaciones de acceso cruzadas y realizar de forma holgada el QA general del Sprint sin comprometer el objetivo del lanzamiento.
+
+### Sprint Review
+ Duración 1 hora
+ Resultado El Product Owner validó que un cliente B2B ve precios distintos al público general, canjeó un cupón de descuento, y generó una API Key para un eventual ERP externo. Se declararon todas las historias como Done.
+
+### Sprint Retrospective
+ Duración 45 minutos
+ Conclusiones A pesar de ser el Sprint más pesado (24 SP), la paralelización de tareas UI y Backend funcionó gracias a la madurez adquirida por el equipo en la plataforma MedusaJS.
+
+---
+
+##  Release Retrospective (Retrospectiva del Lanzamiento)
+
+ Duración 1.5 horas
+ Participantes Todos los involucrados en el proyecto (PO, SM, Development Team).
+ Resumen de Entrega Se completaron los 88 Story Points (15 Historias de Usuario) en los 5 Sprints planificados, sin arrastrar deuda técnica crítica.
+ Lecciones Aprendidas a Nivel Proyecto
+    1.  Gestión en GitHub El uso de GitHub Projects con campos de iteración (Sprints) y Draft Issues para las tareas técnicas fue un acierto rotundo, manteniendo el tablero ágil y sin la rigidez de los Milestones.
+    2.  Estimaciones Las estimaciones en Story Points fueron haciéndose más precisas a partir del Sprint 2. Las historias de integración externa (Stripe, S3) tendieron a subestimarse al inicio debido a configuraciones de red.
+    3.  Arquitectura MedusaJS Separar claramente la capa del Storefront (Next.js) de la capa del BackendAdmin permitió al equipo trabajar sin pisarse los unos a los otros.
+ Siguientes Pasos Paso a producción (Go-Live) del MVP y recolección de métricas reales de usuario para armar el Backlog de la Versión 1.1.
 ## 8. Uso de GitHub para la Simulación de Scrum
  
 La implementación práctica de Scrum se apoyó en GitHub mediante los siguientes componentes:
