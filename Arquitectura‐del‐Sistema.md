@@ -1,4 +1,4 @@
-# 🏗 Arquitectura de Medusa v2
+# Arquitectura de Medusa v2
 
 Medusa v2 utiliza una **Arquitectura Modular Composible**. A diferencia de los monolitos tradicionales, cada funcionalidad es un módulo independiente.
 
