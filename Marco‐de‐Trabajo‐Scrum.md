@@ -61,21 +61,21 @@ La estimación total del backlog permitió identificar dependencias técnicas (p
  
 A continuación, una breve nota funcional de cada historia, como contexto adicional al Sprint Backlog:
  
-- **HU-01 (Auth)**: login de clientes con correo/contraseña, validación de formato, ocultamiento de contraseña, mensajes de error genéricos y sesión mediante JWT.
-- **HU-02 (Product)**: alta de productos con variantes (talla/color), carga de imágenes en la nube y validación de campos obligatorios.
-- **HU-03 (Cart)**: agregar, editar cantidad y eliminar ítems del carrito con recálculo dinámico del total, sincronizado con backend.
-- **HU-04 (Customer)**: gestión de múltiples direcciones de envío en el perfil del cliente, seleccionables durante el checkout.
-- **HU-05 (Order)**: listado paginado de órdenes con filtros por estado y vista de detalle (productos, dirección, método de pago).
-- **HU-06 (Payment)**: cobro seguro mediante proveedor externo (Stripe/PayPal), cumplimiento PCI-DSS y actualización de estado de la orden.
-- **HU-07 (Inventory)**: actualización de stock por variante, marcado automático de "Agotado" y alertas de stock bajo.
-- **HU-08 (Promotion)**: creación de cupones porcentuales o de monto fijo, con condiciones y fecha de caducidad.
-- **HU-09 (Fulfillment)**: marcado de orden como "Enviada" con número de rastreo y notificación automática al cliente.
-- **HU-10 (Pricing)**: listas de precios preferenciales asignadas a grupos de clientes VIP/B2B.
-- **HU-11 (Tax)**: tasas de impuesto configurables por región, calculadas dinámicamente en el checkout.
-- **HU-12 (Region)**: configuración de regiones con países, moneda base y métodos de pago/envío habilitados.
-- **HU-13 (Sales Channel)**: creación de canales de venta (Web B2C, B2B, App) con publicación segmentada de productos.
-- **HU-14 (User)**: invitación de empleados con asignación de roles y control de acceso (RBAC) al panel admin.
-- **HU-15 (API Key)**: generación, visualización única y revocación de API Keys para integraciones externas (ej. ERP).
+- **HU-01 (Auth)**: Como cliente de la tienda, quiero poder iniciar sesión en la plataforma utilizando mi correo y contraseña, para acceder a mi historial de compras y gestionar mis datos de forma segura.
+- **HU-02 (Product)**: Como administrador del catálogo, quiero crear un nuevo producto con sus respectivas variantes (talla, color), para que esté disponible para la venta en la tienda en línea.
+- **HU-03 (Cart)**: Como cliente, quiero poder agregar, editar la cantidad y eliminar productos de mi carrito, para revisar y ajustar mi pedido antes de proceder al pago.
+- **HU-04 (Customer)**: Como cliente recurrente, quiero poder guardar múltiples direcciones de envío en mi perfil, para no tener que escribirlas nuevamente en cada nueva compra.
+- **HU-05 (Order)**: Como administrador, quiero visualizar el listado de todas las órdenes recibidas y ver su detalle, para gestionar la preparación de los paquetes y atender consultas de soporte.
+- **HU-06 (Payment)**: Como cliente, quiero ingresar los datos de mi tarjeta de forma segura en el checkout, para completar la compra de mis productos.
+- **HU-07 (Inventory)**: Como gestor de inventario, quiero poder actualizar el nivel de stock físico de cada variante de producto, para evitar vender artículos que ya no tengo disponibles en almacén.
+- **HU-08 (Promotion)**: Como administrador de marketing, quiero crear cupones de descuento (porcentaje o monto fijo), para lanzarlos en campañas promocionales e incentivar ventas.
+- **HU-09 (Fulfillment)**: Como encargado de logística, quiero marcar una orden como “Enviada” y agregar un número de rastreo (tracking), para notificar al cliente que su paquete está en camino.
+- **HU-10 (Pricing)**: Como administrador comercial, quiero crear una lista de precios preferencial y asignarla a un grupo de clientes VIP, para ofrecerles descuentos permanentes en todo el catálogo.
+- **HU-11 (Tax)**: Como administrador del sistema, quiero configurar tasas de impuestos automáticas basadas en la región de envío, para garantizar el cumplimiento de las normativas fiscales y cobrar el monto correcto.
+- **HU-12 (Region)**: Como gerente de expansión, quiero configurar nuevas regiones de envío con sus respectivas monedas admitidas, para ofrecer mis productos a clientes internacionales de forma localizada.
+- **HU-13 (Sales Channel)**: Como administrador, quiero crear distintos canales de venta (ej. Web B2C, Web B2B, App Móvil), para poder segmentar qué productos se venden en cada plataforma y analizar los ingresos por separado.
+- **HU-14 (User)**: Como administrador principal, quiero crear cuentas para nuevos empleados y asignarles roles específicos (ej. Soporte, Logística), para restringir su acceso y proteger la información sensible del negocio.
+- **HU-15 (API Key)**: Como desarrollador backend, quiero poder generar y revocar claves de API (API Keys) desde el panel, para conectar la tienda MedusaJS de manera segura con el ERP (sistema contable) de la empresa.
 ## 4. Planificación de Sprints
  
 Una vez priorizado el Product Backlog, se realizó el **Sprint Planning** para distribuir las quince historias de usuario en cinco iteraciones quincenales (10 días hábiles cada una), agrupándolas por dependencia técnica y valor de negocio incremental.
