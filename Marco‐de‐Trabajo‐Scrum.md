@@ -283,7 +283,7 @@ Al finalizar cada Sprint se generó un incremento potencialmente entregable comp
 
 Para estructurar la gestión del tiempo, el equipo ejecutó los cuatro eventos de Scrum de manera rigurosa al inicio, durante y al final de cada ciclo quincenal. A continuación se detallan las fechas, objetivos y dinámica de los eventos para cada Sprint:
 
-### 📅 Sprint 0 — Fundación del Catálogo y Administración (30 Abr – 13 May 2026)
+### Sprint 0 — Fundación del Catálogo y Administración (30 Abr – 13 May 2026)
 *   **Sprint Planning (30 de abril de 2026):**
     *   *Objetivo:* Definir el Sprint Goal, seleccionar y comprometer las primeras historias de usuario de configuración inicial (HU-02: Creación de Nuevo Producto y HU-14: Gestión de Empleados) que suman 13 Story Points, y desglosarlas en tareas técnicas específicas de frontend y backend.
 *   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 30 de abril al 13 de mayo de 2026):**
@@ -293,7 +293,7 @@ Para estructurar la gestión del tiempo, el equipo ejecutó los cuatro eventos d
 *   **Sprint Retrospective (13 de mayo de 2026):**
     *   *Objetivo:* Reflexionar sobre el proceso. Se identificó la necesidad de definir mejor las firmas de tipos de TypeScript compartidas para evitar retrabajo al enlazar el backend con el dashboard admin.
 
-### 📅 Sprint 1 — Acceso y Disponibilidad del Producto (14 May – 27 May 2026)
+### Sprint 1 — Acceso y Disponibilidad del Producto (14 May – 27 May 2026)
 *   **Sprint Planning (14 de mayo de 2026):**
     *   *Objetivo:* Planificar el trabajo del Sprint 1 enfocado en seguridad y consistencia de stock (HU-01: Autenticación de Cliente, HU-07: Control de Existencias, y HU-12: Configuración de Regiones y Monedas), sumando 18 Story Points.
 *   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 14 de mayo al 27 de mayo de 2026):**
@@ -303,7 +303,7 @@ Para estructurar la gestión del tiempo, el equipo ejecutó los cuatro eventos d
 *   **Sprint Retrospective (27 de mayo de 2026):**
     *   *Objetivo:* Identificar mejoras operativas. Se acordó robustecer los entornos de pruebas locales con Docker para asegurar que los servicios de Redis y Postgres funcionen exactamente igual al entorno de Actions CI.
 
-### 📅 Sprint 2 — Experiencia de Compra y Checkout (28 May – 10 Jun 2026)
+### Sprint 2 — Experiencia de Compra y Checkout (28 May – 10 Jun 2026)
 *   **Sprint Planning (28 de mayo de 2026):**
     *   *Objetivo:* Establecer el plan del Sprint 2 para conectar la tienda con el pre-checkout (HU-03: Gestión de Carrito, HU-04: Registro y Perfil de Cliente, y HU-11: Configuración de Impuestos) que representan 15 Story Points.
 *   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 28 de mayo al 10 de junio de 2026):**
@@ -313,7 +313,7 @@ Para estructurar la gestión del tiempo, el equipo ejecutó los cuatro eventos d
 *   **Sprint Retrospective (10 de junio de 2026):**
     *   *Objetivo:* Evaluar el desempeño. Se observó que el cálculo dinámico del Tax Module (HU-11) tomó más tiempo del estimado; para el siguiente sprint se acordó desglosar tareas complejas en partes más pequeñas.
 
-### 📅 Sprint 3 — Procesamiento de Órdenes y Post-Venta (11 Jun – 24 Jun 2026)
+### Sprint 3 — Procesamiento de Órdenes y Post-Venta (11 Jun – 24 Jun 2026)
 *   **Sprint Planning (11 de junio de 2026):**
     *   *Objetivo:* Diseñar el plan para la integración financiera y el ciclo de despacho (HU-05: Listado de Órdenes, HU-06: Procesamiento de Pago y HU-09: Gestión de Envíos), acumulando 18 Story Points.
 *   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 11 de junio al 24 de junio de 2026):**
@@ -323,7 +323,7 @@ Para estructurar la gestión del tiempo, el equipo ejecutó los cuatro eventos d
 *   **Sprint Retrospective (24 de junio de 2026):**
     *   *Objetivo:* Evaluar el progreso. Se identificaron dificultades técnicas con la configuración de webhooks locales, decidiéndose documentar un archivo de guía rápida para el túnel de webhooks local en futuros despliegues.
 
-### 📅 Sprint 4 — Crecimiento, B2B e Integraciones (25 Jun – 08 Jul 2026)
+### Sprint 4 — Crecimiento, B2B e Integraciones (25 Jun – 08 Jul 2026)
 *   **Sprint Planning (25 de junio de 2026):**
     *   *Objetivo:* Planificar el último Sprint enfocado en escalabilidad comercial e integraciones externas (HU-08: Cupones y Descuentos, HU-10: Listas de Precios B2B, HU-13: Canales de Venta y HU-15: Integración por API) con 24 Story Points.
 *   **Daily Scrums (Lunes a Viernes a las 09:00 AM, del 25 de junio al 8 de julio de 2026):**
