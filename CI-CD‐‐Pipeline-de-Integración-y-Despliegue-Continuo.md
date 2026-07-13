@@ -20,7 +20,7 @@ Este proyecto (**medusa-epis-dtc**) implementa un pipeline de **CI/CD (Integraci
 | Workflow | Archivo | Propósito |
 |---|---|---|
 | **CI** | `.github/workflows/ci.yml` | Validar que el código (backend Medusa + storefront Next.js) compila, tipa correctamente y que la infraestructura Docker es válida. |
-| **CD** | `.github/workflows/cd.yaml` | Construir la imagen Docker del proyecto y publicarla en GitHub Container Registry (GHCR) para que pueda desplegarse en cualquier máquina sin necesidad de compilarla manualmente. |
+| **CD** | `.github/workflows/cd.yml` | Conectarse por SSH al Droplet de producción y desplegar el código validado, reconstruyendo los contenedores Docker en el propio servidor. |
 | **Pages** | `.github/workflows/deploy-docs.yml` | Publicar la carpeta `docs/` como sitio estático en GitHub Pages, sirviendo como documentación pública del proyecto. |
 
 A diferencia de una primera versión del pipeline donde los tres workflows corrían en paralelo sin relación entre sí, **el CD ahora depende explícitamente del resultado del CI**: solo se ejecuta si el workflow de validación terminó exitosamente. Esto sigue la práctica recomendada por la documentación oficial de GitHub Actions, que desaconseja publicar artefactos (en este caso, una imagen Docker) sin haber validado primero que el código pasa sus controles de calidad.
@@ -162,19 +162,23 @@ En el estado actual del proyecto (Hito 2), las carpetas `apps/backend/src/module
 
 ---
 
-## Workflow 2: CD — Build and Push Medusa Image
+## Workflow 2: CD — Deploy a Droplet
 
-**Archivo:** `.github/workflows/cd.yaml`
-**Nombre del job:** `build-and-push`
+**Archivo:** `.github/workflows/cd.yml`
+**Nombre del job:** `deploy`
 
 ### Propósito
 
-Este es el workflow que materializa el **despliegue continuo**: automatiza exactamente lo que antes se hacía manualmente con:
+Este es el workflow que materializa el **despliegue continuo real**: se conecta por SSH al servidor de producción (un Droplet de DigitalOcean) y actualiza la aplicación en vivo, automatizando lo que antes se hacía manualmente:
 
 ```bash
-docker build -t ghcr.io/chipanagerman/medusa-epis-2026:latest .
-docker push ghcr.io/chipanagerman/medusa-epis-2026:latest
+ssh root@<ip-del-droplet>
+cd ~/medusa-epis-dtc
+git pull origin main
+docker compose up -d --build
 ```
+
+A diferencia de un enfoque basado en registry (build + push de imagen a un Container Registry), este pipeline usa un **despliegue directo por SSH**: el servidor mantiene su propia copia del repositorio, y el CD simplemente le indica que actualice su código y reconstruya sus contenedores localmente con Docker Compose. Se eligió este enfoque por ser más simple de operar y depurar en un entorno académico con un solo servidor de destino, evitando la complejidad adicional de gestionar autenticación de un registry de imágenes en producción.
 
 ### Disparadores (`on`)
 
@@ -187,81 +191,63 @@ on:
   workflow_dispatch:
 ```
 
-- **`workflow_run`** — en vez de dispararse directamente por un `push`, este workflow escucha cuándo **termina** el workflow de CI (`DevOps Pipeline UNSA - Hito 2`) sobre la rama `main`. El evento se dispara tanto si el CI tuvo éxito como si falló; por eso es necesaria una condición adicional a nivel de job (ver más abajo) para filtrar y avanzar solo en caso de éxito.
-- **`workflow_dispatch`** permite además dispararlo **manualmente** desde la pestaña Actions de GitHub, sin necesidad de hacer un commit — útil para forzar una nueva publicación de imagen sin cambios de código (por ejemplo, tras rotar un secreto).
+- **`workflow_run`** — se dispara cuando **termina** el workflow de CI (`DevOps Pipeline UNSA - Hito 2`) sobre la rama `main`, sea cual sea el resultado; por eso se filtra con una condición a nivel de job (ver abajo).
+- **`workflow_dispatch`** permite dispararlo manualmente desde la pestaña Actions, útil para forzar un redeploy sin necesidad de un commit nuevo.
 
 ### Condición de ejecución del job
 
 ```yaml
 jobs:
-  build-and-push:
+  deploy:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
 ```
 
-Esta línea es el corazón del encadenamiento CI → CD:
+Igual que en el diseño anterior, esta condición es el corazón del encadenamiento CI → CD: el despliegue **solo ocurre si el CI pasó exitosamente** (o si se disparó manualmente). Si el CI falla, este job se salta por completo y el servidor de producción nunca recibe código no validado.
 
-- Si el evento que disparó el workflow fue `workflow_dispatch` (ejecución manual), el job corre sin más condiciones.
-- Si el evento fue `workflow_run` (el CI acaba de terminar), el job **solo corre si `conclusion == 'success'`** — es decir, si el CI pasó. Si el CI falló o fue cancelado, el job se salta automáticamente y no se publica ninguna imagen.
-
-### Variables de entorno globales
+### Paso único: Deploy por SSH
 
 ```yaml
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: chipanagerman/medusa-epis-2026
+steps:
+  - name: Deploy por SSH al Droplet
+    uses: appleboy/ssh-action@v1.0.3
+    with:
+      host: ${{ secrets.DROPLET_HOST }}
+      username: ${{ secrets.DROPLET_USER }}
+      key: ${{ secrets.DROPLET_SSH_KEY }}
+      script: |
+        cd ~/medusa-epis-dtc
+        git pull origin main
+        docker compose up -d --build
 ```
 
-Define el registro de contenedores (**GitHub Container Registry**) y el nombre completo de la imagen, reutilizados en los pasos siguientes para evitar repetición.
+Se utiliza la action de terceros `appleboy/ssh-action`, que abre una conexión SSH autenticada por llave (no por contraseña) hacia el servidor, y ejecuta un script remoto de tres comandos:
 
-### Permisos (`permissions`)
+1. `cd ~/medusa-epis-dtc` — entra a la carpeta del proyecto ya clonado en el servidor.
+2. `git pull origin main` — trae el código más reciente validado por el CI.
+3. `docker compose up -d --build` — reconstruye las imágenes locales con el código actualizado y reinicia los contenedores (`postgres`, `redis`, `medusa`, `storefront`) en modo *detached*.
 
-```yaml
-permissions:
-  contents: read
-  packages: write
-```
+### Sobre los GitHub Secrets utilizados
 
-GitHub Actions opera con permisos mínimos por defecto; aquí se declara explícitamente que el job necesita:
-- `contents: read` — leer el código del repo.
-- `packages: write` — publicar paquetes (la imagen Docker) en GHCR.
-
-### Pasos (`steps`)
-
-| Paso | Acción | Detalle |
+| Secret | Contenido | Por qué es secreto |
 |---|---|---|
-| **Checkout código** | `actions/checkout@v4`, con `ref: ${{ github.event.workflow_run.head_sha \|\| github.sha }}` | Descarga exactamente el commit que el CI validó — no el último de la rama, que podría haber cambiado entre que terminó el CI y arrancó el CD. |
-| **Login a GitHub Container Registry** | `docker/login-action@v3` | Autentica contra `ghcr.io` usando `github.actor` y `secrets.GITHUB_TOKEN`. |
-| **Build y push de la imagen** | `docker/build-push-action@v5` | Construye la imagen usando el `Dockerfile` de la raíz del repo y la publica con **dos tags**. |
+| `DROPLET_HOST` | IP pública del Droplet de DigitalOcean | Aunque no es crítico, se evita exponerlo en el código fuente. |
+| `DROPLET_USER` | Usuario del sistema (`root`) | Buena práctica evitar hardcodear credenciales de acceso. |
+| `DROPLET_SSH_KEY` | Llave privada SSH (formato OpenSSH), generada exclusivamente para este pipeline | Es la credencial real de acceso al servidor — su exposición permitiría a cualquiera tomar control total del Droplet. |
 
-### Sobre `secrets.GITHUB_TOKEN`
+La llave SSH usada por GitHub Actions es **distinta** a la llave personal del desarrollador — se generó una llave dedicada solo para el pipeline (`~/.ssh/github_actions_deploy` en el servidor), siguiendo el principio de menor privilegio: si esta llave se filtrara, se puede revocar sin afectar el acceso personal del equipo al servidor.
 
-Este token es **generado automáticamente por GitHub** en cada ejecución del workflow — no requiere configuración manual ni almacenar credenciales propias. Tiene scope limitado al repositorio y expira al finalizar el job, lo que lo hace seguro para este uso.
+### Diferencia clave con un enfoque de registry (GHCR)
 
-### Sobre el doble tag
+| Aspecto | Deploy por SSH (actual) | Build + Push a GHCR (descartado) |
+|---|---|---|
+| Dónde se construye la imagen | En el propio servidor de producción | En el runner de GitHub Actions |
+| Requiere autenticación de registry | No | Sí (login a `ghcr.io`) |
+| Rollback a una versión anterior | Vía `git checkout <commit>` en el servidor | Vía `docker pull <imagen>:<sha>` |
+| Complejidad de configuración | Baja (solo SSH) | Media (credenciales de registry + visibilidad del paquete) |
+| Recomendado para | Un solo servidor de destino, entorno académico | Múltiples servidores/entornos, escalado horizontal |
 
-```yaml
-tags: |
-  ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-  ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.event.workflow_run.head_sha || github.sha }}
-```
-
-Cada build publica **dos etiquetas** apuntando a la misma imagen:
-
-- **`:latest`** — siempre apunta a la versión más reciente; es la que se usa por defecto en despliegues (`docker-compose.yml` la referencia así).
-- **`:<sha-del-commit-validado-por-ci>`** — etiqueta inmutable vinculada al commit exacto que pasó el CI y generó esa imagen, permitiendo *rollback* a una versión específica si `latest` introduce una regresión:
-  ```bash
-  docker pull ghcr.io/chipanagerman/medusa-epis-2026:<sha>
-  ```
-
-### Visibilidad del paquete
-
-Por defecto, los paquetes publicados en GHCR desde Actions quedan **privados**. Para que cualquier integrante del equipo (o el servidor de despliegue) pueda hacer `docker pull`/`docker compose pull` sin autenticarse:
-
-1. Ir a GitHub → perfil → pestaña **Packages**.
-2. Abrir `medusa-epis-2026`.
-3. **Package settings** → **Change visibility** → **Public**.
-
+Se optó por SSH tras identificar que el enfoque de build-in-CI generaba fallos de compilación del storefront (Next.js) por dependencias de red no disponibles en tiempo de build (`ECONNREFUSED` al intentar pre-renderizar páginas que consultan al backend), un problema que no ocurre al construir directamente en el servidor, donde backend y storefront están disponibles en la misma red Docker.
 ---
 
 ## Workflow 3: Deploy Docs to GitHub Pages
@@ -324,11 +310,10 @@ flowchart TD
     B7 -->|workflow_run: completed + success| C[Workflow CD se dispara]
     B8 -.->|workflow_run: completed + failure| X[CD NO se ejecuta]
 
-    C --> C1[Login a GHCR]
-    C1 --> C2[Build de imagen Docker real]
-    C2 --> C3[Push con tag :latest]
-    C2 --> C4[Push con tag :sha-del-commit]
-    C3 --> C5[Imagen disponible para despliegue]
+    C --> C1[Conexión SSH al Droplet]
+    C1 --> C2[git pull origin main]
+    C2 --> C3[docker compose up -d --build]
+    C3 --> C4[Servidor actualizado en producción]
 
     D --> D1[Empaqueta carpeta docs/]
     D1 --> D2[Publica en GitHub Pages]
@@ -339,27 +324,22 @@ El punto clave de este diseño: **el CD ya no es un workflow paralelo e independ
 
 ---
 
-## Despliegue local con la imagen publicada
+## Arquitectura de despliegue en producción
 
-Una vez que el Workflow CD publica la imagen, cualquier integrante del equipo puede desplegar el proyecto **sin necesidad de construir la imagen localmente**, usando el `docker-compose.yml` del repositorio, apuntando a la imagen de GHCR:
+El proyecto está desplegado en un **Droplet de DigitalOcean** (Ubuntu 24.04, 4GB RAM), obtenido mediante el crédito educativo del GitHub Student Developer Pack. El servidor mantiene una copia clonada del repositorio y ejecuta los cuatro servicios definidos en `docker-compose.yml` directamente con Docker Compose, sin depender de un registry externo de imágenes.
 
-```bash
-docker compose pull
-docker compose up -d
-```
-
-Esto descarga la imagen más reciente publicada (`:latest`) y levanta los cuatro servicios:
-
-| Servicio | Puerto | Descripción |
+| Servicio | Puerto expuesto | Descripción |
 |---|---|---|
-| `postgres` | `5432` | Base de datos PostgreSQL 15 |
-| `redis` | `6379` | Cache / event bus |
-| `medusa` | `9000`, `5173` | Backend de Medusa (admin en `/app`) |
+| `postgres` | Interno únicamente (red Docker) | Base de datos PostgreSQL 15 |
+| `redis` | Interno únicamente (red Docker) | Cache / event bus |
+| `medusa` | `9000` | Backend de Medusa (admin en `/app`) |
 | `storefront` | `8000` | Tienda Next.js de cara al cliente |
 
-Acceso una vez levantado:
-- Admin de Medusa: `http://localhost:9000/app`
-- Storefront: `http://localhost:8000`
+> **Nota de seguridad:** en una iteración inicial del despliegue, los puertos de `postgres` (5432) y `redis` (6379) estaban mapeados públicamente en `docker-compose.yml`. Un escaneo automatizado de DigitalOcean (en colaboración con Shadowserver Foundation) detectó esta exposición y se corrigió eliminando el mapeo de puertos públicos para ambos servicios, dejándolos accesibles únicamente dentro de la red interna de Docker (`medusa_network_epis`). Este es un caso conocido donde Docker modifica las reglas de `iptables` directamente, **evadiendo el firewall del sistema operativo (`ufw`)** — por lo que la única mitigación efectiva es no exponer el puerto en el propio `docker-compose.yml`.
+
+Acceso público:
+- Admin de Medusa: `http://142.93.14.166:9000/app`
+- Storefront: `http://http://142.93.14.166/:8000`
 
 ---
 
@@ -367,9 +347,9 @@ Acceso una vez levantado:
 
 1. Ir a la pestaña **Actions** del repositorio en GitHub.
 2. Confirmar que el workflow `DevOps Pipeline UNSA - Hito 2` aparece con ✅ verde para el commit más reciente en `main`.
-3. Verificar que, **inmediatamente después**, se disparó automáticamente una nueva ejecución de `CD - Build and Push Medusa Image` (debe aparecer como evento `workflow_run` en su historial, no como `push`).
+3. Verificar que, **inmediatamente después**, se disparó automáticamente una nueva ejecución de `CD - Deploy a Droplet` (debe aparecer como evento `workflow_run` en su historial, no como `push`).
 4. Confirmar que `Deploy Docs to GitHub Pages` también corrió en verde (de forma independiente al CI/CD).
-5. Si el CD fue exitoso, verificar la imagen publicada en la pestaña **Packages** del perfil/organización de GitHub, con el tag correspondiente al SHA del commit validado.
+5. Si el CD fue exitoso, verificar en el propio servidor (`docker compose ps`) que los contenedores se recrearon recientemente (columna `CREATED`), y probar el acceso público a `http://<ip-del-droplet>:9000/app` y `http://<ip-del-droplet>:8000`.
 6. Probar el despliegue local con `docker compose pull && docker compose up -d` y confirmar acceso a `localhost:9000/app` y `localhost:8000`.
 
 > **Prueba del encadenamiento:** para verificar que el CD realmente espera al CI, se puede introducir intencionalmente un error de tipos en `apps/backend` y hacer push — el CI debe fallar en rojo, y el CD no debe dispararse en absoluto (no debe aparecer ninguna ejecución nueva en su historial).
