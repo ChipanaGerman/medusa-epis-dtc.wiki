@@ -5,7 +5,7 @@
 1. [Visión general](#visión-general)
 2. [Arquitectura del pipeline](#arquitectura-del-pipeline)
 3. [Workflow 1: CI — Validación y Calidad](#workflow-1-ci--validación-y-calidad)
-4. [Workflow 2: CD — Build and Push Medusa Image](#workflow-2-cd--build-and-push-medusa-image)
+4. [Workflow 2: CD — Deploy a Droplet](#workflow-2-cd--deploy-a-droplet)
 5. [Workflow 3: Deploy Docs to GitHub Pages](#workflow-3-deploy-docs-to-github-pages)
 6. [Cómo se complementan los tres workflows](#cómo-se-complementan-los-tres-workflows)
 7. [Despliegue local con la imagen publicada](#despliegue-local-con-la-imagen-publicada)
