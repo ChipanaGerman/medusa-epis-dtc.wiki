@@ -172,7 +172,7 @@ En el estado actual del proyecto (Hito 2), las carpetas `apps/backend/src/module
 Este es el workflow que materializa el **despliegue continuo real**: se conecta por SSH al servidor de producción (un Droplet de DigitalOcean) y actualiza la aplicación en vivo, automatizando lo que antes se hacía manualmente:
 
 ```bash
-ssh root@<ip-del-droplet>
+ssh root@142.93.14.166
 cd ~/medusa-epis-dtc
 git pull origin main
 docker compose up -d --build
@@ -247,7 +247,7 @@ La llave SSH usada por GitHub Actions es **distinta** a la llave personal del de
 | Complejidad de configuración | Baja (solo SSH) | Media (credenciales de registry + visibilidad del paquete) |
 | Recomendado para | Un solo servidor de destino, entorno académico | Múltiples servidores/entornos, escalado horizontal |
 
-Se optó por SSH tras identificar que el enfoque de build-in-CI generaba fallos de compilación del storefront (Next.js) por dependencias de red no disponibles en tiempo de build (`ECONNREFUSED` al intentar pre-renderizar páginas que consultan al backend), un problema que no ocurre al construir directamente en el servidor, donde backend y storefront están disponibles en la misma red Docker.
+
 ---
 
 ## Workflow 3: Deploy Docs to GitHub Pages
